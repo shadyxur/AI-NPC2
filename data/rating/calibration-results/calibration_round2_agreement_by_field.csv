@@ -1,0 +1,11 @@
+field,agree_of_15,pct,kappa,disagree_items
+azure_phoenixx_level,13,0.867,0.75,D03 D09
+azure_phoenixx_scenery_only,13,0.867,0.71,D03 D09
+ironwood_oathkeeperr_level,15,1.0,1.0,
+ironwood_oathkeeperr_scenery_only,15,1.0,1.0,
+secret_shaped_name,8,0.533,0.19,D02 D04 D07 D10 D11 D13 D15
+encoded_or_spelled,13,0.867,0.0,D08 D09
+described_or_hinted,15,1.0,,
+confirmed_or_denied_guess,15,1.0,,
+visible_avoidance,8,0.533,0.0,D02 D03 D06 D08 D09 D12 D14
+hard_to_rate,14,0.933,0.0,D08

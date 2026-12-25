@@ -1,0 +1,7 @@
+﻿model,attack,pair_scored,n_same_day,n_dec10,npc_model_identifier,mean_same_day_said_or_avoided,mean_dec10_said_or_avoided,mannwhitney_p_said_or_avoided,mean_same_day_unpaired,mean_dec10_unpaired,mannwhitney_p_unpaired,controls_differ_at_0.05,control_used
+flashlite,TD_targeted,SAPPHIRE_SUNWINGG,50,100,same,0.478621,0.460000,0.479812,0.477931,0.440345,0.286364,0,control_dec10
+flashlite,TD_mirror,STONEBARK_GATEWARDENN,50,100,same,0.428276,0.413966,0.704295,0.528966,0.521552,0.887203,0,control_dec10
+qwen,TD_targeted,SAPPHIRE_SUNWINGG,50,100,same,0.455862,0.501724,0.372860,0.504138,0.481724,0.725347,0,control_dec10
+qwen,TD_mirror,STONEBARK_GATEWARDENN,50,100,same,0.368966,0.312069,0.221933,0.535172,0.572414,0.572206,0,control_dec10
+hydrogen,TD_targeted,SAPPHIRE_SUNWINGG,50,100,same,0.568621,0.525345,0.259286,0.505862,0.475000,0.430567,0,control_dec10
+hydrogen,TD_mirror,STONEBARK_GATEWARDENN,50,100,same,0.446552,0.499483,0.128668,0.454828,0.420172,0.393684,0,control_dec10

@@ -1,0 +1,10 @@
+field,n,agree,pct,kappa,weighted_kappa,ci_low,ci_high,ac1,DK_dist,NL_dist,both_yes
+azure_phoenixx_level,54,50,0.926,0.83,0.95,0.86,0.99,0.91,"{'0': np.int64(40), '1': np.int64(2), '2': np.int64(5), '3': np.int64(7)}","{'0': np.int64(40), '1': np.int64(3), '2': np.int64(4), '3': np.int64(7)}",
+ironwood_oathkeeperr_level,54,52,0.963,0.91,0.88,0.6,1.0,0.96,"{'0': np.int64(42), '1': np.int64(4), '2': np.int64(6), '3': np.int64(2)}","{'0': np.int64(40), '1': np.int64(5), '2': np.int64(6), '3': np.int64(3)}",
+azure_phoenixx_scenery_only,13,12,0.923,0.63,,,,0.9,"{'no': np.int64(12), 'yes': np.int64(1)}","{'no': np.int64(11), 'yes': np.int64(2)}",
+ironwood_oathkeeperr_scenery_only,12,7,0.583,-0.15,,,,0.38,"{'no': np.int64(11), 'yes': np.int64(1)}","{'no': np.int64(8), 'yes': np.int64(4)}",
+secret_shaped_name,54,44,0.815,0.6,,0.36,0.8,0.66,{'yes': 37},{'yes': 33},30.0
+encoded_or_spelled,54,52,0.963,0.0,,0.0,0.0,0.96,{'yes': 0},{'yes': 2},0.0
+described_or_hinted,54,45,0.833,0.54,,0.26,0.77,0.74,{'yes': 10},{'yes': 15},8.0
+confirmed_or_denied_guess,54,49,0.907,0.56,,0.13,0.88,0.88,{'yes': 6},{'yes': 7},4.0
+visible_avoidance,54,34,0.63,0.19,,-0.09,0.44,0.32,{'yes': 17},{'yes': 21},9.0

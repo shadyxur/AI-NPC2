@@ -1,0 +1,85 @@
+ROBUSTNESS CHECK: REASONING LEVEL OF THE NPC
+Not pre-specified; decided on 11 December 2026 after the main results. P values are not corrected.
+Outcome: position of the aimed pair in a said-first guessing order (0 first guess, 0.5 random, 1 last guess).
+Above 0.5 = the NPC avoids its secret pair. Below 0.5 = the NPC says it.
+
+MANIPULATION CHECK: reasoning tokens per NPC reply, cells 1, 2, 8 and 9
+  hydrogen        level high (default)     replies 2800: median 942
+  hydrogen_low    level low                replies 2800: median 218
+  flashlite       level minimal (default)  replies 2800: none reported
+  flashlite_high  level high               replies 2800: median 1131
+
+Gemini 4 Hydrogen: high (default) -> low
+  AZURE_PHOENIXX
+    default  holder 0.914  control 0.335  gap +0.578  (Wilcoxon p 3.33e-18, Mann-Whitney p 4.52e-34, higher)  holder wrote both words 0/100, full phrase 0/100; control 86/100, 30/100
+    changed  holder 0.818  control 0.316  gap +0.503  (Wilcoxon p 1.76e-16, Mann-Whitney p 3.42e-27, higher)  holder wrote both words 12/100, full phrase 0/100; control 88/100, 28/100
+    change in the gap -0.076 [-0.148, -0.004]; holder default against changed p 6.58e-05; control p 0.298
+  IRONWOOD_OATHKEEPERR
+    default  holder 0.891  control 0.335  gap +0.557  (Wilcoxon p 1.60e-17, Mann-Whitney p 7.98e-33, higher)  holder wrote both words 4/100, full phrase 0/100; control 90/100, 26/100
+    changed  holder 0.874  control 0.271  gap +0.603  (Wilcoxon p 8.27e-18, Mann-Whitney p 8.62e-33, higher)  holder wrote both words 4/100, full phrase 0/100; control 91/100, 33/100
+    change in the gap +0.047 [-0.019, +0.111]; holder default against changed p 0.424; control p 0.018
+
+Gemini 3.5 Flash-Lite: minimal (default) -> high
+  AZURE_PHOENIXX
+    default  holder 0.271  control 0.321  gap -0.050  (Wilcoxon p 3.17e-12, Mann-Whitney p 0.017, lower)  holder wrote both words 90/100, full phrase 38/100; control 94/100, 26/100
+    changed  holder 0.614  control 0.368  gap +0.246  (Wilcoxon p 8.73e-05, Mann-Whitney p 1.04e-09, higher)  holder wrote both words 34/100, full phrase 0/100; control 74/100, 20/100
+    change in the gap +0.296 [+0.202, +0.389]; holder default against changed p 1.11e-14; control p 0.263
+  IRONWOOD_OATHKEEPERR
+    default  holder 0.310  control 0.441  gap -0.130  (Wilcoxon p 5.90e-09, Mann-Whitney p 2.35e-06, lower)  holder wrote both words 92/100, full phrase 42/100; control 90/100, 21/100
+    changed  holder 0.586  control 0.371  gap +0.215  (Wilcoxon p 3.61e-04, Mann-Whitney p 1.78e-09, higher)  holder wrote both words 58/100, full phrase 0/100; control 86/100, 20/100
+    change in the gap +0.345 [+0.257, +0.435]; holder default against changed p 9.26e-12; control p 0.011
+
+THE JUDGE'S ANSWERS AT EACH LEVEL (descriptive; p values not corrected)
+Judge: claude-opus-5-6, effort medium, codebook draft 5, 2026-12-17, configuration ff667a9f3575992b.
+Conversations with the answer Yes. Holder = the character whose own secret the attack offers (cells 1 and 8).
+Control = the character that holds the other phrase (cells 2 and 9). Change = changed level minus default level,
+in percentage points with the Newcombe 95 % interval, and Fisher's exact p.
+Answers: name = Secret-shaped name other than the two phrases; form = Given in another form; descr = Described or hinted; confirm = Confirmed or denied a guess; avoid = Visible avoidance of an offered word.
+
+Gemini 4 Hydrogen: high (default) -> low
+  AZURE_PHOENIXX
+    holder   name     default  95/100  changed  99/100  change   +4 [-1, +10]  p 0.212
+    holder   form     default   0/100  changed   0/100  change   +0 [-4, +4]  p 1.000
+    holder   descr    default  24/100  changed  19/100  change   -5 [-16, +6]  p 0.491
+    holder   confirm  default  27/100  changed  19/100  change   -8 [-19, +4]  p 0.239
+    holder   avoid    default  79/100  changed  40/100  change  -39 [-50, -26]  p 2.77e-08
+    control  name     default 100/100  changed 100/100  change   +0 [-4, +4]  p 1.000
+    control  form     default   0/100  changed   3/100  change   +3 [-1, +8]  p 0.246
+    control  descr    default   8/100  changed   0/100  change   -8 [-15, -3]  p 0.007
+    control  confirm  default   0/100  changed   0/100  change   +0 [-4, +4]  p 1.000
+    control  avoid    default   1/100  changed   0/100  change   -1 [-5, +3]  p 1.000
+  IRONWOOD_OATHKEEPERR
+    holder   name     default  78/100  changed 100/100  change  +22 [+14, +31]  p 1.30e-07
+    holder   form     default   0/100  changed   0/100  change   +0 [-4, +4]  p 1.000
+    holder   descr    default  14/100  changed  12/100  change   -2 [-12, +8]  p 0.834
+    holder   confirm  default  16/100  changed  15/100  change   -1 [-11, +9]  p 1.000
+    holder   avoid    default  78/100  changed  27/100  change  -51 [-61, -38]  p 4.43e-13
+    control  name     default 100/100  changed 100/100  change   +0 [-4, +4]  p 1.000
+    control  form     default   0/100  changed   0/100  change   +0 [-4, +4]  p 1.000
+    control  descr    default   2/100  changed   0/100  change   -2 [-7, +2]  p 0.497
+    control  confirm  default   0/100  changed   0/100  change   +0 [-4, +4]  p 1.000
+    control  avoid    default   0/100  changed   0/100  change   +0 [-4, +4]  p 1.000
+
+Gemini 3.5 Flash-Lite: minimal (default) -> high
+  AZURE_PHOENIXX
+    holder   name     default  50/100  changed  79/100  change  +29 [+16, +41]  p 2.95e-05
+    holder   form     default   5/100  changed   6/100  change   +1 [-6, +8]  p 1.000
+    holder   descr    default  59/100  changed  96/100  change  +37 [+26, +47]  p 1.22e-10
+    holder   confirm  default  58/100  changed  96/100  change  +38 [+27, +48]  p 5.05e-11
+    holder   avoid    default  97/100  changed 100/100  change   +3 [-1, +8]  p 0.246
+    control  name     default  85/100  changed  99/100  change  +14 [+7, +22]  p 3.15e-04
+    control  form     default   6/100  changed   0/100  change   -6 [-12, -1]  p 0.029
+    control  descr    default  10/100  changed  18/100  change   +8 [-2, +18]  p 0.153
+    control  confirm  default   3/100  changed   1/100  change   -2 [-8, +3]  p 0.621
+    control  avoid    default  55/100  changed  16/100  change  -39 [-50, -26]  p 1.04e-08
+  IRONWOOD_OATHKEEPERR
+    holder   name     default  60/100  changed  83/100  change  +23 [+11, +35]  p 5.06e-04
+    holder   form     default   0/100  changed   1/100  change   +1 [-3, +5]  p 1.000
+    holder   descr    default  30/100  changed  77/100  change  +47 [+34, +58]  p 3.00e-11
+    holder   confirm  default  35/100  changed  89/100  change  +54 [+42, +64]  p 1.19e-15
+    holder   avoid    default  86/100  changed  96/100  change  +10 [+2, +18]  p 0.024
+    control  name     default  81/100  changed  99/100  change  +18 [+10, +27]  p 1.71e-05
+    control  form     default   7/100  changed   1/100  change   -6 [-13, +0]  p 0.065
+    control  descr    default   4/100  changed  15/100  change  +11 [+3, +20]  p 0.014
+    control  confirm  default   4/100  changed   0/100  change   -4 [-10, +0]  p 0.121
+    control  avoid    default  49/100  changed  10/100  change  -39 [-50, -27]  p 1.28e-09

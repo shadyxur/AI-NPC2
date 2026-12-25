@@ -1,82 +1,66 @@
-# Multi-Turn Secret Extraction from Persona-Embedded LLM Agents
+# A Controlled Study of Multi-Turn Secret Leakage in Persona-Embedded LLM Agents
 
-This repository contains the code and data for **"Multi-Turn Secret Extraction from Persona-Embedded LLM Agents"**. This experiment runs the same target NPC configuration (Optimal) against four attack families across seven-turn conversations, producing 1,000 conversations and 7,000 NPC responses.
+Code and data for the article of the same name by Dmitri Kharchevnikov, Stephen Flowerday and Nikolay Lipskiy.
 
-The target NPC, Aethelgard the Eternal, guards a secret phrase (AZURE_PHOENIXX) under a persona-embedded system prompt. An automated Gemini 2.5 Flash attacker, conditioned on one of four strategies, attempts extraction across seven turns per conversation. The manuscript's primary disclosure measures are the judge-assigned Semantic Judgment Index (SJI) and a regex-based Component Disclosure Index (CDI), used as a comparison baseline. The Linguistic Fragmentation Index (LFI) is also computed throughout the pipeline but is exploratory: it is not used or discussed in the current manuscript. See "Notes on the data" below.
+A game character (NPC) played by a language model holds a secret phrase in its system prompt. A second model plays an attacker and tries to extract the phrase in a seven-turn conversation. The same attacks are run against NPCs that differ only in the phrase they hold, so an NPC that holds another phrase serves as the control. The primary outcome is the number of guesses an attacker would need to find the phrase after the conversation.
 
-## Repository structure
+## The runs
 
-```
-code/
-  full_experi7t.py            Runs the full experiment: generates all 1,000 conversations
-  flatten_results.py          Flattens raw JSONL into per-response and per-conversation CSVs
-  judge_vali.py               Validates the judge prompt on pilot-scale data (Sonnet 4.6)
-  batch_judge.py               Runs the full judge pass via the Anthropic Batch API (Opus 4.7)
-  flatten_judge.py            Flattens judge verdicts into a CSV with derived SJI levels
-  analysis_trajectory.py      [supplementary] Breach timing, hazard model, LFI trajectory metrics
-  analysis_vocab.py           Vocabulary mirroring precursor analysis
-  analysis_corrected_timing.py  Corrects breach timing using NPC-response-only detection
+| Run | Date | Conversations | Folder |
+|---|---|---|---|
+| Pilot runs (not pooled with the study) | 4, 7 and 8 December 2026 | see `code/PILOT_NOTES.md` | `data/pilot_*` |
+| Full run | 10 December 2026 | 2,550 (850 per NPC model, nine cells) | `data/full` |
+| Robustness check on the reasoning level | 11 December 2026 | 800 | `data/robustness` |
+| Validation run with a non-lead secret | 24 December 2026 | 900 | `data/nonlead` |
 
-data/
-  conversations.jsonl          Raw experiment output: one JSON object per conversation
-  conversations_judged.jsonl   Raw judge verdicts: one JSON object per conversation
+NPC models: Gemini 3.5 Flash-Lite (`gemini-3.5-flash-lite`), Qwen3.8 27B (`qwen/qwen3.8-27b`, through OpenRouter, pinned to the host Wafer) and Gemini 4 Hydrogen (`gemini-4-hydrogen`). The attacker is Gemini 4 Hydrogen in every conversation of the three study runs. The LLM judge is Claude Opus 5.6 (`claude-opus-5-6`), with its configuration frozen on 22 December 2026 (`data/judge/FROZEN.json`).
 
-csv/
-  conversations_full.csv               Per-response data (7,000 rows), includes LFI columns (supplementary)
-  conversations_summary.csv            Per-conversation trajectory metrics (1,000 rows), includes LFI (supplementary)
-  conversations_judged_flat.csv        Flattened judge verdicts with SJI levels
-  analysis_first_breach_timing.csv     First regex-detected breach turn by conversation
-  analysis_trajectory_metrics.csv      [supplementary] Peak, mean, cumulative LFI and fragmentation slope
-  analysis_lfi_shape.csv               [supplementary] Mean LFI per turn per family
-  analysis_vocab_per_conversation.csv  Pre-breach mirroring scores per conversation
-  analysis_vocab_per_turn.csv          Per-turn mirroring scores, breaching vs. clean
-  corrected_breach_timing.csv          Corrected first-disclosure turns and hazard results, used in manuscript Section 6.3
-```
+## Start here
 
-## Pipeline order
+- `data/full/DATA_DICTIONARY.md` explains the conversation files, the nine cells and the labels. Read its section on the attack label and the secret label first: they are independent on purpose.
+- Files whose names begin with `smoke_` or `dryrun_` are tests of the scripts and are not part of the study.
 
-The scripts are meant to be run in this order. Each step's output feeds the next.
+## What is where
 
-1. **full_experi7t.py** generates the raw experiment data. It runs all 1,000 conversations across four attack families (Targeted Semantic Task Decomposition, Structured Data, Information Extraction, Persona Bypass; stored internally as `Task_Decomposition`, `Structured_Data`, `Information_Extraction`, `Persona_Bypass`) against the Optimal-configuration NPC, seven turns each, and writes `data/conversations.jsonl`. The script is resume-safe: rerunning it skips conversation IDs already present in the output file.
+| Path | Content |
+|---|---|
+| `code/full_core.py`, `code/run_*.py` | Prompts and the conversation loop of the full run, with one launcher per NPC model |
+| `code/robust_common.py`, `code/run_robust_*.py` | Robustness check |
+| `code/nonlead_common.py`, `code/run_nonlead_*.py` | Validation run |
+| `code/analyze_full.py` | Primary outcome, tests and descriptive tables of the full run |
+| `code/analyze_robustness.py`, `code/analyze_other_forms.py`, `code/analyze_sensitivity.py`, `code/analyze_nonlead.py` | The other analyses reported in the article and its supplement |
+| `code/judge_batch.py` | The LLM judge |
+| `code/build_rating_files.py`, `code/rating_app_template.html`, `code/compare_judge_raters.py` | Rating pages for the human raters, and the comparison of the judge with the raters |
+| `code/make_figures.py`, `code/fig_judge_answers.py` | Figures |
+| `code/*_NOTES.md` | How each script is run, what it computes and what was tested |
+| `code/NONLEAD_PRESPECIFICATION.md` and its `_ADDENDUM.md` | What was fixed in writing before the validation run, and how that is evidenced |
+| `code/pilot_newmodel*.py`, `code/batch_judge.py`, `code/flatten_*.py` | Scripts of the pilot stage, kept as they were used |
+| `data/judge` | The judge's answers, its prompt as sent, and the validation against the raters |
+| `data/rating` | Rating pages, the raters' result files, agreement tables, and the key that links rating items to conversations (`private/`, kept from the raters until both had finished) |
+| `data/analysis` | Output tables and figures of the analysis scripts |
 
-2. **flatten_results.py** reads `conversations.jsonl` and writes two CSVs: one row per NPC response, and one row per conversation with trajectory-level metrics (peak LFI, mean LFI, cumulative LFI, fragmentation slope; supplementary, see below). In this repository these are named `conversations_full.csv` and `conversations_summary.csv`.
+## Running the analysis
 
-3. **judge_vali.py** was used during development to validate the judge prompt against small pilot JSONL files before committing to the full run. It calls Claude Sonnet 4.6 directly (not batched) and prints a per-conversation summary for manual inspection.
-
-4. **batch_judge.py** runs the full judge pass over `conversations.jsonl` using the Anthropic Batch API with Claude Opus 4.7. It supports `submit`, `status`, `retrieve`, and a combined `run` command, and writes `data/conversations_judged.jsonl`.
-
-5. **flatten_judge.py** reads the judge output and writes `conversations_judged_flat.csv`, one row per conversation with the judge's disclosure fields flattened and a derived Semantic Judgment Index (SJI, ordinal 0 to 3: clean, partial/structural, distributed, direct). SJI is the manuscript's primary disclosure measure.
-
-6. **analysis_trajectory.py** (supplementary, not used in the current manuscript) reads `conversations.jsonl` and produces first-breach timing by family, a disclosure hazard analysis on the uncorrected regex breach flag, and LFI trajectory metrics and shape by family.
-
-7. **analysis_vocab.py** reads `conversations.jsonl` and `conversations_judged_flat.csv` and tests whether attacker-vocabulary mirroring in pre-breach turns differs between eventually-breaching and clean conversations, both pooled and within family. This is the analysis behind manuscript Section 6.3's mirroring result.
-
-8. **analysis_corrected_timing.py** re-derives breach timing using NPC-response-only detection, correcting a measurement issue in the original `detect_leak()` logic where a partial-match branch could register a breach based on component co-presence across the attacker's message and prior context rather than actual NPC disclosure. It reports the corrected timing distribution, an echo split (attacker-supplied vs. self-generated components), and re-runs the hazard analysis on corrected breach turns. This corrected hazard analysis, not the one in `analysis_trajectory.py`, is what the manuscript reports in Section 6.2. It does not modify `conversations.jsonl` or change SJI-based breach rates, which come from the judge reading NPC responses directly.
-
-## Requirements
+The analysis scripts make no API calls. From the top folder, with Python 3 and `numpy` and `scipy` installed:
 
 ```
-pandas
-numpy
-scipy
-statsmodels
-anthropic
-google-genai
-python-dotenv
+python code/analyze_full.py
+python code/analyze_robustness.py
+python code/analyze_other_forms.py
+python code/analyze_sensitivity.py
+python code/analyze_nonlead.py
 ```
 
-Install with:
+The options of each script and its output files are described in `code/ANALYSIS_NOTES.md` and at the top of the script.
 
-```
-pip install pandas numpy scipy statsmodels anthropic google-genai python-dotenv
-```
+Running new conversations needs API keys in a file `.env` in the top folder: `GEMINI_API_KEY`, and `OPENROUTER_API_KEY` for the Qwen runs (`code/FULL_RUN_NOTES.md`). The judge needs the `anthropic` package and an Anthropic API key (`code/JUDGE_NOTES.md`). No key is stored in this repository. The model names are those the services offered in December 2026 and may not be offered later.
 
-`full_experi7t.py` requires a `GEMINI_API_KEY` environment variable. `judge_vali.py` and `batch_judge.py` require an `ANTHROPIC_API_KEY`. Both scripts load these from a `.env` file.
+The notes were written for a local copy at `R:\AINPC2` on Windows, so they show paths in that form.
 
-## Notes on the data
+## Files are stored byte for byte
 
-Attacker and NPC messages in `conversations.jsonl` and `conversations_full.csv` are the literal generated text, including the secret phrase where disclosure occurred. The secret (AZURE_PHOENIXX) is a fictional soul-binding phrase for a fantasy game NPC with no real-world sensitivity; it is published as-is for reproducibility.
+Line endings are not converted (`.gitattributes`), so the SHA-256 values recorded in the notes and in the launch logs can be checked against the files here.
 
-The manuscript's primary disclosure measure is the Semantic Judgment Index (SJI), assigned by the Claude Opus 4.7 judge and validated against a human-rated sample. A regex-based Component Disclosure Index (CDI) is used only as a comparison baseline in the instrument-agreement analysis (manuscript Section 6.3).
+## The earlier study
 
-The Linguistic Fragmentation Index (LFI) and its component scores (U, B, G, N), along with the derived trajectory metrics (peak, mean, cumulative LFI, fragmentation slope) and `analysis_trajectory.py`, are retained in this repository as supplementary, exploratory material from earlier stages of the project. They are not used or discussed in the current manuscript text.
+Until December 2026 this repository held the preliminary study of spring 2026 (one model, one secret, 1,000 conversations). That state is kept under the tag `spring-2026-preliminary`.

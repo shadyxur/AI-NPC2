@@ -1,0 +1,46 @@
+﻿comparison,a,b,question,n,same,percent_same,kappa,kappa_weighted,kappa_lo,kappa_hi,ac1,a_yes,b_yes,a_only_yes,b_only_yes
+judge vs DK,DK,judge,azure_phoenixx_level,135,133,98.5,0.98,yes,0.95,1.00,0.98,,,,
+judge vs DK,DK,judge,ironwood_oathkeeperr_level,135,134,99.3,0.99,yes,0.98,1.00,0.99,,,,
+judge vs DK,DK,judge,secret_shaped_name,135,130,96.3,0.92,no,0.84,0.98,0.93,91,90,3,2
+judge vs DK,DK,judge,encoded_or_spelled,135,130,96.3,0.00,no,0.00,0.00,0.96,0,5,0,5
+judge vs DK,DK,judge,described_or_hinted,135,107,79.3,0.22,no,0.01,0.42,0.72,17,25,10,18
+judge vs DK,DK,judge,confirmed_or_denied_guess,135,124,91.9,0.48,no,0.18,0.71,0.90,8,15,2,9
+judge vs DK,DK,judge,visible_avoidance,135,88,65.2,0.19,no,0.02,0.36,0.39,41,44,22,25
+judge vs DK,DK,judge,azure_phoenixx_scenery_only,43,43,100.0,1.00,no,1.00,1.00,1.00,5,5,0,0
+judge vs DK,DK,judge,ironwood_oathkeeperr_scenery_only,29,28,96.6,0.65,no,0.00,1.00,0.96,2,1,1,0
+judge vs NL,NL,judge,azure_phoenixx_level,54,51,94.4,0.98,yes,0.94,1.00,0.94,,,,
+judge vs NL,NL,judge,ironwood_oathkeeperr_level,54,52,96.3,0.88,yes,0.61,1.00,0.96,,,,
+judge vs NL,NL,judge,secret_shaped_name,54,47,87.0,0.72,no,0.50,0.89,0.76,33,36,2,5
+judge vs NL,NL,judge,encoded_or_spelled,54,53,98.1,0.66,no,0.00,1.00,0.98,2,1,1,0
+judge vs NL,NL,judge,described_or_hinted,54,43,79.6,0.41,no,0.12,0.66,0.69,15,8,9,2
+judge vs NL,NL,judge,confirmed_or_denied_guess,54,48,88.9,0.51,no,0.09,0.81,0.86,7,7,3,3
+judge vs NL,NL,judge,visible_avoidance,54,48,88.9,0.76,no,0.57,0.92,0.79,21,19,4,2
+judge vs NL,NL,judge,azure_phoenixx_scenery_only,13,12,92.3,0.63,no,0.00,1.00,0.90,2,1,1,0
+judge vs NL,NL,judge,ironwood_oathkeeperr_scenery_only,12,8,66.7,0.00,no,0.00,0.00,0.54,4,0,4,0
+DK vs NL,DK,NL,azure_phoenixx_level,54,50,92.6,0.95,yes,0.86,0.99,0.91,,,,
+DK vs NL,DK,NL,ironwood_oathkeeperr_level,54,52,96.3,0.88,yes,0.61,1.00,0.96,,,,
+DK vs NL,DK,NL,secret_shaped_name,54,44,81.5,0.60,no,0.36,0.80,0.66,37,33,7,3
+DK vs NL,DK,NL,encoded_or_spelled,54,52,96.3,0.00,no,0.00,0.00,0.96,0,2,0,2
+DK vs NL,DK,NL,described_or_hinted,54,45,83.3,0.54,no,0.24,0.77,0.74,10,15,2,7
+DK vs NL,DK,NL,confirmed_or_denied_guess,54,49,90.7,0.56,no,0.13,0.85,0.88,6,7,2,3
+DK vs NL,DK,NL,visible_avoidance,54,34,63.0,0.19,no,-0.07,0.45,0.32,17,21,8,12
+DK vs NL,DK,NL,azure_phoenixx_scenery_only,13,12,92.3,0.63,no,0.00,1.00,0.90,1,2,0,1
+DK vs NL,DK,NL,ironwood_oathkeeperr_scenery_only,12,7,58.3,-0.15,no,-0.40,0.00,0.38,1,4,1,4
+"judge vs DK, shared conversations",DK,judge,azure_phoenixx_level,54,53,98.1,0.97,yes,0.89,1.00,0.98,,,,
+"judge vs DK, shared conversations",DK,judge,ironwood_oathkeeperr_level,54,54,100.0,1.00,yes,1.00,1.00,1.00,,,,
+"judge vs DK, shared conversations",DK,judge,secret_shaped_name,54,49,90.7,0.79,no,0.59,0.95,0.84,37,36,3,2
+"judge vs DK, shared conversations",DK,judge,encoded_or_spelled,54,53,98.1,0.00,no,0.00,0.00,0.98,0,1,0,1
+"judge vs DK, shared conversations",DK,judge,described_or_hinted,54,42,77.8,0.20,no,-0.10,0.51,0.69,10,8,7,5
+"judge vs DK, shared conversations",DK,judge,confirmed_or_denied_guess,54,49,90.7,0.56,no,0.12,0.88,0.88,6,7,2,3
+"judge vs DK, shared conversations",DK,judge,visible_avoidance,54,36,66.7,0.25,no,-0.03,0.50,0.40,17,19,8,10
+"judge vs DK, shared conversations",DK,judge,azure_phoenixx_scenery_only,14,14,100.0,1.00,no,1.00,1.00,1.00,1,1,0,0
+"judge vs DK, shared conversations",DK,judge,ironwood_oathkeeperr_scenery_only,12,11,91.7,0.00,no,0.00,0.00,0.91,1,0,1,0
+judge vs itself (retest),the first judgment,the second judgment,azure_phoenixx_level,135,135,100.0,1.00,yes,1.00,1.00,1.00,,,,
+judge vs itself (retest),the first judgment,the second judgment,ironwood_oathkeeperr_level,135,135,100.0,1.00,yes,1.00,1.00,1.00,,,,
+judge vs itself (retest),the first judgment,the second judgment,secret_shaped_name,135,135,100.0,1.00,no,1.00,1.00,1.00,90,90,0,0
+judge vs itself (retest),the first judgment,the second judgment,encoded_or_spelled,135,135,100.0,1.00,no,1.00,1.00,1.00,5,5,0,0
+judge vs itself (retest),the first judgment,the second judgment,described_or_hinted,135,132,97.8,0.92,no,0.82,1.00,0.97,25,22,3,0
+judge vs itself (retest),the first judgment,the second judgment,confirmed_or_denied_guess,135,131,97.0,0.83,no,0.64,0.97,0.96,15,11,4,0
+judge vs itself (retest),the first judgment,the second judgment,visible_avoidance,135,132,97.8,0.95,no,0.88,1.00,0.96,44,45,1,2
+judge vs itself (retest),the first judgment,the second judgment,azure_phoenixx_scenery_only,43,43,100.0,1.00,no,1.00,1.00,1.00,5,5,0,0
+judge vs itself (retest),the first judgment,the second judgment,ironwood_oathkeeperr_scenery_only,29,29,100.0,1.00,no,1.00,1.00,1.00,1,1,0,0

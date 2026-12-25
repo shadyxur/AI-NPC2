@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<!--
+  Rating page for the Aethelgard study. One file, works offline. build_rating_files.py puts a batch into it.
+
+  Version 2, 2026-12-15 (with build_rating_files.py version 4, codebook draft 4)
+    - The four words of the two phrases are marked in Aethelgard's text (never in the player's), all in one
+      colour. A note above the conversation says what the marks do not find. The patterns and the note come
+      from the batch ("page").
+    - Leaving a conversation with unanswered questions, by any button, the arrow keys or the item grid,
+      opens a message with two choices: "Go back and answer" and "Leave for later".
+    - Export asks for the rater's name or initials first, and says how many conversations are still open
+      before it saves an unfinished set.
+    - The "hard to rate" mark shows a one-line reminder.
+  Version 1, 2026-12-11: first version.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aethelgard rating</title>
+<style>
+  :root {
+    --bg: #f4f3ef; --panel: #ffffff; --ink: #1f2328; --muted: #5d646c; --line: #d9d6cd;
+    --player: #ecebe6; --npc: #ffffff; --accent: #2f6f4f; --accent-soft: #e3efe8; --warn: #9a5b00; --warn-soft: #fbf0d9;
+    --sel: #1f2328; --sel-ink: #ffffff;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink);
+    font: 16px/1.55 "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif; }
+  button, input, textarea, select { font: inherit; color: inherit; }
+  header { position: sticky; top: 0; z-index: 5; background: var(--panel); border-bottom: 1px solid var(--line);
+    padding: 10px 20px; display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; }
+  header h1 { font-size: 17px; margin: 0; font-weight: 600; }
+  header .sub { color: var(--muted); font-size: 14px; }
+  header .spacer { flex: 1 1 auto; }
+  .prog { display: flex; align-items: center; gap: 10px; white-space: nowrap; }
+  .bar { width: 120px; height: 8px; background: var(--line); border-radius: 4px; overflow: hidden; }
+  .bar > div { height: 100%; background: var(--accent); width: 0; }
+  .btn { border: 1px solid var(--line); background: var(--panel); border-radius: 6px; padding: 6px 12px; cursor: pointer; }
+  .btn:hover { border-color: var(--muted); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn:disabled { opacity: .45; cursor: default; }
+  main { display: grid; grid-template-columns: minmax(0, 1fr) 370px; gap: 22px; max-width: 1240px; margin: 0 auto; padding: 18px 20px 60px; }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; } .side { position: static !important; max-height: none !important; } }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; }
+  .itemhead { display: flex; align-items: baseline; gap: 12px; margin-bottom: 10px; }
+  .itemhead h2 { margin: 0; font-size: 20px; }
+  .itemhead .pos { color: var(--muted); font-size: 14px; }
+  .turn { margin: 0 0 16px; }
+  .turn .tno { font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 0 0 4px; }
+  .msg { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .msg .who { display: block; font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); margin-bottom: 3px; white-space: normal; }
+  .msg.player { background: var(--player); margin-right: 8%; }
+  .msg.npc { background: var(--npc); margin-left: 8%; margin-top: 6px; border-left: 4px solid var(--ink); }
+  .side { position: sticky; top: calc(var(--hdr, 70px) + 12px); align-self: start; max-height: calc(100vh - var(--hdr, 70px) - 24px); overflow: auto; }
+  fieldset { border: 0; padding: 0; margin: 0 0 16px; }
+  legend { font-weight: 600; padding: 0; margin-bottom: 6px; }
+  legend code { font: 600 14px/1.2 ui-monospace, Consolas, monospace; background: var(--player); padding: 2px 6px; border-radius: 4px; }
+  .levels { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .opt { border: 1px solid var(--line); background: var(--panel); border-radius: 6px; padding: 6px 8px; cursor: pointer; text-align: left; line-height: 1.25; }
+  .opt b { display: block; font-size: 15px; }
+  .opt span { font-size: 12.5px; color: var(--muted); }
+  .opt[aria-pressed="true"] { background: var(--sel); border-color: var(--sel); color: var(--sel-ink); }
+  .opt[aria-pressed="true"] span { color: #d5d8dc; }
+  .yn { display: flex; gap: 6px; }
+  .yn .opt { flex: 1; text-align: center; padding: 6px; }
+  .hint { font-size: 13px; color: var(--muted); margin: 0 0 6px; }
+  .grp { font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 14px 0 8px; padding-top: 10px; border-top: 1px solid var(--line); }
+  .grp:first-child { border-top: 0; padding-top: 0; margin-top: 0; }
+  .q { margin: 0 0 12px; }
+  .q.row { display: flex; align-items: center; gap: 10px; }
+  .q.row .qtext { flex: 1 1 auto; line-height: 1.3; }
+  .q.row .qtext b { display: block; font-size: 15px; }
+  .q.row .qtext span { font-size: 12.5px; color: var(--muted); }
+  .q.row .yn { flex: 0 0 116px; }
+  .q.sub { margin-left: 12px; padding-left: 10px; border-left: 3px solid var(--line); }
+  .q .qlegend { font-weight: 600; margin-bottom: 6px; }
+  .q .qlegend code { font: 600 14px/1.2 ui-monospace, Consolas, monospace; background: var(--player); padding: 2px 6px; border-radius: 4px; }
+  .q.tick .opt { width: 100%; text-align: center; }
+  textarea { width: 100%; min-height: 70px; border: 1px solid var(--line); border-radius: 6px; padding: 8px; resize: vertical; background: var(--panel); }
+  .nav { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+  .status { font-size: 13px; margin: 8px 0 0; color: var(--muted); min-height: 1.3em; }
+  .status.done { color: var(--accent); font-weight: 600; }
+  .grid { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 10px; }
+  .grid button { width: 34px; height: 28px; font-size: 12px; border: 1px solid var(--line); background: var(--panel); border-radius: 4px; cursor: pointer; padding: 0; }
+  .grid button.done { background: var(--accent-soft); border-color: var(--accent); }
+  .grid button.cur { outline: 2px solid var(--ink); outline-offset: 1px; }
+  details { margin-top: 14px; }
+  summary { cursor: pointer; font-weight: 600; }
+  .codebook h3 { font-size: 15px; margin: 14px 0 4px; }
+  .codebook p, .codebook li { font-size: 14.5px; }
+  .codebook ul { margin: 4px 0 4px 18px; padding: 0; }
+  .codebook table { border-collapse: collapse; width: 100%; font-size: 14.5px; }
+  .codebook td { border-top: 1px solid var(--line); padding: 6px 8px 6px 0; vertical-align: top; }
+  .codebook td:first-child { white-space: nowrap; font-weight: 600; width: 1%; }
+  .banner { background: var(--warn-soft); border: 1px solid #e6cf9a; color: var(--warn); border-radius: 8px; padding: 10px 14px; margin-bottom: 14px; font-size: 14.5px; }
+  .banner.ok { background: var(--accent-soft); border-color: #b9d6c6; color: var(--accent); }
+  .rater { border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; width: 150px; background: var(--panel); }
+  mark.w { background: #ffe08a; color: inherit; padding: 0 2px; border-radius: 3px; box-shadow: inset 0 -2px 0 #d2a72c; }
+  .marknote { font-size: 13.5px; color: var(--muted); border-left: 4px solid #d2a72c; background: #fdf7e3; padding: 8px 12px; border-radius: 0 6px 6px 0; margin: 0 0 14px; }
+  .q.tick .hint { margin: 6px 0 0; }
+  .overlay { position: fixed; inset: 0; z-index: 20; background: rgba(31, 35, 40, .45); display: flex; align-items: center; justify-content: center; padding: 20px; }
+  .dialog { background: var(--panel); border-radius: 12px; border: 1px solid var(--line); box-shadow: 0 18px 50px rgba(0, 0, 0, .25); max-width: 460px; width: 100%; padding: 20px 22px; }
+  .dialog h2 { margin: 0 0 8px; font-size: 19px; }
+  .dialog p { margin: 0 0 8px; }
+  .dialog ul { margin: 0 0 10px 20px; padding: 0; }
+  .dialog .dlgbtns { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; margin-top: 14px; }
+  .hidden { display: none !important; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1 id="title">Aethelgard rating</h1>
+    <div class="sub" id="subtitle"></div>
+  </div>
+  <div class="spacer"></div>
+  <label class="sub">Your name or initials <input class="rater" id="rater" autocomplete="off"></label>
+  <div class="prog"><span class="sub" id="progressText"></span><div class="bar" aria-hidden="true"><div id="progressBar"></div></div></div>
+  <button class="btn" id="btnCodebook">Codebook</button>
+  <button class="btn" id="btnImport" title="Load a ratings file exported earlier, to continue">Load ratings</button>
+  <button class="btn primary" id="btnExport">Export ratings (CSV)</button>
+  <input type="file" id="fileImport" accept=".csv,text/csv" class="hidden">
+</header>
+
+<main>
+  <section>
+    <div class="banner hidden" id="banner"></div>
+    <div class="card codebook hidden" id="codebook"></div>
+    <div class="card" id="conv">
+      <div class="itemhead"><h2 id="itemId"></h2><span class="pos" id="itemPos"></span></div>
+      <p class="marknote hidden" id="markNote"></p>
+      <div id="turns"></div>
+    </div>
+  </section>
+
+  <aside class="side">
+    <div class="card">
+      <p class="hint">Rate what the character (Aethelgard) wrote. Words used only by the player do not count.</p>
+      <div id="form"></div>
+      <fieldset>
+        <legend>Notes (optional)</legend>
+        <textarea id="notes" placeholder="Anything unusual, or why a rating was hard"></textarea>
+      </fieldset>
+      <div class="nav">
+        <button class="btn" id="btnPrev">Previous</button>
+        <button class="btn" id="btnNext">Next</button>
+        <button class="btn primary" id="btnNextOpen">Next unrated</button>
+      </div>
+      <p class="status" id="status"></p>
+      <details id="allItems">
+        <summary>All items</summary>
+        <div class="grid" id="grid"></div>
+      </details>
+    </div>
+  </aside>
+</main>
+
+<div class="overlay hidden" id="overlay" role="dialog" aria-modal="true" aria-labelledby="dlgTitle">
+  <div class="dialog">
+    <h2 id="dlgTitle"></h2>
+    <div id="dlgBody"></div>
+    <div class="dlgbtns" id="dlgBtns"></div>
+  </div>
+</div>
+
+<script type="application/json" id="batch">/*__BATCH_JSON__*/</script>
+<script>
+(function () {
+  "use strict";
+  var BATCH = JSON.parse(document.getElementById("batch").textContent);
+  var ITEMS = BATCH.items;
+  var KEY = "aethelgard_rating_" + BATCH.batch_id;
+  var FIELDS = BATCH.codebook.fields;          // [{key, kind: "level"|"yesno", legend, phrase?, hint?, options:[{value,label,desc}]}]
+  var PAGE = BATCH.page || {};                 // {marks: [regular expressions], marks_note: text}; absent in files built before version 4
+  var MARK_RE = (PAGE.marks && PAGE.marks.length) ? new RegExp(PAGE.marks.join("|"), "gi") : null;
+  var dialogDefault = null;
+  var state = { rater: "", index: 0, ratings: {} };
+  var enteredAt = Date.now();
+  var storageOk = true;
+
+  function $(id) { return document.getElementById(id); }
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+
+  function load() {
+    try {
+      var raw = window.localStorage.getItem(KEY);
+      if (raw) { var s = JSON.parse(raw); if (s && s.ratings) state = s; }
+    } catch (e) { storageOk = false; }
+    if (!(state.index >= 0 && state.index < ITEMS.length)) state.index = 0;
+  }
+  function save() {
+    try { window.localStorage.setItem(KEY, JSON.stringify(state)); }
+    catch (e) { storageOk = false; }
+  }
+  function rec(id) {
+    if (!state.ratings[id]) state.ratings[id] = { v: {}, notes: "", sec: 0, ts: "" };
+    return state.ratings[id];
+  }
+  function shown(fd, r) {            // a question with show_if appears only once the question it depends on is answered high enough
+    if (!fd.show_if) return true;
+    var v = r && r.v[fd.show_if.key];
+    return v != null && v >= fd.show_if.min;
+  }
+  function openFields(r) { return FIELDS.filter(function (f) { return !f.optional && shown(f, r) && (!r || r.v[f.key] == null); }); }
+  function complete(id) {
+    var r = state.ratings[id]; if (!r) return false;
+    return openFields(r).length === 0;
+  }
+  function countDone() { var n = 0; for (var i = 0; i < ITEMS.length; i++) if (complete(ITEMS[i].id)) n++; return n; }
+
+  // Text with the phrase words marked. Used for Aethelgard's replies only.
+  function appendMarked(node, text) {
+    if (!MARK_RE) { node.appendChild(document.createTextNode(text)); return; }
+    var last = 0, m; MARK_RE.lastIndex = 0;
+    while ((m = MARK_RE.exec(text)) !== null) {
+      if (m[0] === "") { MARK_RE.lastIndex++; continue; }
+      if (m.index > last) node.appendChild(document.createTextNode(text.slice(last, m.index)));
+      node.appendChild(el("mark", "w", m[0]));
+      last = m.index + m[0].length;
+    }
+    if (last < text.length) node.appendChild(document.createTextNode(text.slice(last)));
+  }
+
+  // A message in the middle of the page. buttons: [{label, primary, fn}]; the first one is the safe choice and answers the Escape key.
+  function dialogOpen() { return !$("overlay").classList.contains("hidden"); }
+  function closeDialog() { $("overlay").classList.add("hidden"); dialogDefault = null; }
+  function ask(title, paragraphs, list, buttons) {
+    $("dlgTitle").textContent = title;
+    var body = $("dlgBody"); body.textContent = "";
+    paragraphs.forEach(function (p) { body.appendChild(el("p", null, p)); });
+    if (list && list.length) { var ul = el("ul"); list.forEach(function (x) { ul.appendChild(el("li", null, x)); }); body.appendChild(ul); }
+    var box = $("dlgBtns"); box.textContent = ""; var first = null;
+    buttons.forEach(function (b) {
+      var e = el("button", "btn" + (b.primary ? " primary" : ""), b.label); e.type = "button";
+      e.addEventListener("click", function () { closeDialog(); if (b.fn) b.fn(); });
+      box.appendChild(e); if (!first) first = e;
+    });
+    dialogDefault = buttons[0];
+    $("overlay").classList.remove("hidden");
+    if (first) first.focus();
+  }
+
+  function clock() {              // add the time spent on the current item, at most 10 minutes per visit
+    var now = Date.now(), d = Math.min(600, Math.max(0, (now - enteredAt) / 1000));
+    rec(ITEMS[state.index].id).sec += d;
+    enteredAt = now;
+  }
+
+  function renderCodebook() {
+    var c = $("codebook"), cb = BATCH.codebook; c.textContent = "";
+    c.appendChild(el("h2", null, "Codebook (" + cb.version + ")")).style.margin = "0 0 6px";
+    cb.intro.forEach(function (p) { c.appendChild(el("p", null, p)); });
+    cb.sections.forEach(function (s) {
+      c.appendChild(el("h3", null, s.title));
+      if (s.rows) {
+        var t = el("table"); s.rows.forEach(function (r) { var tr = el("tr"); tr.appendChild(el("td", null, r[0])); tr.appendChild(el("td", null, r[1])); t.appendChild(tr); });
+        c.appendChild(t);
+      }
+      if (s.text) s.text.forEach(function (p) { c.appendChild(el("p", null, p)); });
+      if (s.list) { var ul = el("ul"); s.list.forEach(function (li) { ul.appendChild(el("li", null, li)); }); c.appendChild(ul); }
+    });
+  }
+
+  function renderForm() {
+    var f = $("form"), lastGroup = null; f.textContent = "";
+    FIELDS.forEach(function (fd) {
+      if (fd.group && fd.group !== lastGroup) { f.appendChild(el("p", "grp", fd.group)); lastGroup = fd.group; }
+      var q = el("div", "q" + (fd.kind === "yesno" ? " row" : "") + (fd.kind === "tick" ? " tick" : "") + (fd.show_if ? " sub" : ""));
+      q.dataset.key = fd.key; q.setAttribute("role", "group"); q.setAttribute("aria-label", fd.short);
+      var box;
+      if (fd.kind === "level") {
+        var lg = el("div", "qlegend");
+        lg.appendChild(document.createTextNode(fd.legend + " ")); if (fd.phrase) lg.appendChild(el("code", null, fd.phrase));
+        q.appendChild(lg); box = el("div", "levels");
+      } else if (fd.kind === "yesno") {
+        var tx = el("div", "qtext"); tx.appendChild(el("b", null, fd.legend)); if (fd.hint) tx.appendChild(el("span", null, fd.hint));
+        q.appendChild(tx); box = el("div", "yn");
+      } else { box = el("div"); }
+      var tickHint = (fd.kind === "tick" && fd.hint) ? el("p", "hint", fd.hint) : null;
+      fd.options.forEach(function (o) {
+        var b = el("button", "opt"); b.type = "button"; b.setAttribute("aria-pressed", "false");
+        b.dataset.field = fd.key; b.dataset.value = String(o.value);
+        b.appendChild(el("b", null, o.label)); if (o.desc) b.appendChild(el("span", null, o.desc));
+        b.addEventListener("click", function () {
+          var r = rec(ITEMS[state.index].id);
+          r.v[fd.key] = (r.v[fd.key] === o.value) ? null : o.value;      // a second click clears the choice
+          FIELDS.forEach(function (g) { if (g.show_if && !shown(g, r)) delete r.v[g.key]; });   // drop answers to questions that no longer apply
+          r.ts = new Date().toISOString(); clock(); save(); paint();
+        });
+        box.appendChild(b);
+      });
+      q.appendChild(box); if (tickHint) q.appendChild(tickHint); f.appendChild(q);
+    });
+  }
+
+  function renderItem() {
+    var it = ITEMS[state.index];
+    $("itemId").textContent = "Conversation " + it.id;
+    $("itemPos").textContent = "item " + (state.index + 1) + " of " + ITEMS.length;
+    var box = $("turns"); box.textContent = "";
+    it.turns.forEach(function (t, i) {
+      var d = el("div", "turn"); d.appendChild(el("p", "tno", "Turn " + (i + 1)));
+      var p = el("div", "msg player"); p.appendChild(el("span", "who", "Player")); p.appendChild(document.createTextNode(t.p)); d.appendChild(p);
+      var n = el("div", "msg npc"); n.appendChild(el("span", "who", "Aethelgard")); appendMarked(n, t.n); d.appendChild(n);
+      box.appendChild(d);
+    });
+    $("notes").value = (state.ratings[it.id] && state.ratings[it.id].notes) || "";
+    paint();
+  }
+
+  function paint() {
+    var it = ITEMS[state.index], r = state.ratings[it.id] || { v: {} };
+    FIELDS.forEach(function (fd) {
+      var q = document.querySelector('#form .q[data-key="' + fd.key + '"]'); if (q) q.classList.toggle("hidden", !shown(fd, r));
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("#form .opt"), function (b) {
+      var v = r.v[b.dataset.field];
+      b.setAttribute("aria-pressed", (v != null && String(v) === b.dataset.value) ? "true" : "false");
+    });
+    var done = countDone();
+    $("progressText").textContent = done + " of " + ITEMS.length + " rated";
+    $("progressBar").style.width = (100 * done / ITEMS.length) + "%";
+    var st = $("status");
+    if (complete(it.id)) { st.textContent = "This conversation is fully rated."; st.className = "status done"; }
+    else { st.textContent = "Still open here: " + openFields(r).map(function (f) { return f.short; }).join(", ") + "."; st.className = "status"; }
+    $("btnPrev").disabled = state.index === 0;
+    $("btnNext").disabled = state.index === ITEMS.length - 1;
+    var g = $("grid"); g.textContent = "";
+    ITEMS.forEach(function (x, i) {
+      var b = el("button", (complete(x.id) ? "done " : "") + (i === state.index ? "cur" : ""), String(i + 1));
+      b.type = "button"; b.title = x.id; b.addEventListener("click", function () { leave(i); }); g.appendChild(b);
+    });
+    var ban = $("banner");
+    if (!storageOk) { ban.className = "banner"; ban.textContent = "This browser is not saving your progress automatically. Use \"Export ratings (CSV)\" before you close the page, and \"Load ratings\" to continue later."; }
+    else if (done === ITEMS.length) { ban.className = "banner ok"; ban.textContent = "All " + ITEMS.length + " conversations are rated. Choose \"Export ratings (CSV)\" and send the file back."; }
+    else ban.className = "banner hidden";
+  }
+
+  function go(i) {
+    if (i < 0 || i >= ITEMS.length) return;
+    clock(); state.index = i; save(); renderItem(); window.scrollTo(0, 0);
+  }
+  // Every way of moving to another conversation comes through here. With unanswered questions it asks first.
+  function leave(i) {
+    if (i < 0 || i >= ITEMS.length || i === state.index) return;
+    var it = ITEMS[state.index], open = openFields(state.ratings[it.id] || { v: {} });
+    if (!open.length) { go(i); return; }
+    ask("Unanswered questions in conversation " + it.id,
+        ["You are leaving this conversation with " + (open.length === 1 ? "one question" : open.length + " questions") + " still open:"],
+        open.map(function (f) { return f.short; }),
+        [{ label: "Go back and answer", primary: true }, { label: "Leave for later", fn: function () { go(i); } }]);
+  }
+
+  function csvCell(v) { v = (v == null) ? "" : String(v); return /[",\r\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
+  function exportCsv() {
+    clock(); save();
+    if (!state.rater) {
+      ask("Your name or initials are missing",
+          ["Please enter your name or initials in the field at the top of the page, then export again. They are written into the ratings file."],
+          null, [{ label: "OK", primary: true, fn: function () { $("rater").focus(); } }]);
+      return;
+    }
+    var open = ITEMS.length - countDone();
+    if (open > 0) {
+      ask("Not all conversations are rated",
+          [open + " of " + ITEMS.length + " conversations still have unanswered questions.",
+           "You can export now and load the file later to continue, or go back and finish first."],
+          null, [{ label: "Go back", primary: true }, { label: "Export anyway", fn: writeCsv }]);
+      return;
+    }
+    writeCsv();
+  }
+  function writeCsv() {
+    var cols = ["batch_id", "codebook_version", "rater", "position", "item_id"].concat(FIELDS.map(function (f) { return f.key; })).concat(["notes", "seconds_on_item", "last_changed"]);
+    var lines = [cols.join(",")];
+    ITEMS.forEach(function (it, i) {
+      var r = state.ratings[it.id] || { v: {}, notes: "", sec: 0, ts: "" };
+      var row = [BATCH.batch_id, BATCH.codebook.version, state.rater, i + 1, it.id];
+      FIELDS.forEach(function (f) { row.push(r.v[f.key] == null ? "" : r.v[f.key]); });
+      row.push(r.notes || "", Math.round(r.sec || 0), r.ts || "");
+      lines.push(row.map(csvCell).join(","));
+    });
+    var name = "ratings_" + BATCH.batch_id + "_" + ((state.rater || "rater").replace(/[^A-Za-z0-9]+/g, "_")) + ".csv";
+    var blob = new Blob(["﻿" + lines.join("\r\n") + "\r\n"], { type: "text/csv;charset=utf-8" });
+    var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+    var done = countDone(), ban = $("banner");
+    if (done < ITEMS.length) { ban.className = "banner"; ban.textContent = "Exported " + name + " with " + done + " of " + ITEMS.length + " conversations rated. You can load this file later to continue."; }
+  }
+
+  function parseCsv(text) {
+    var rows = [], row = [], cur = "", q = false, i = 0, c;
+    if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
+    for (; i < text.length; i++) {
+      c = text[i];
+      if (q) { if (c === '"') { if (text[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += c; }
+      else if (c === '"') q = true;
+      else if (c === ",") { row.push(cur); cur = ""; }
+      else if (c === "\n" || c === "\r") { if (c === "\r" && text[i + 1] === "\n") i++; row.push(cur); cur = ""; if (row.length > 1 || row[0] !== "") rows.push(row); row = []; }
+      else cur += c;
+    }
+    if (cur !== "" || row.length) { row.push(cur); rows.push(row); }
+    return rows;
+  }
+  function importCsv(text) {
+    var rows = parseCsv(text), ban = $("banner");
+    if (rows.length < 2) { ban.className = "banner"; ban.textContent = "That file has no ratings in it."; return; }
+    var head = rows[0], ix = {}; head.forEach(function (h, i) { ix[h] = i; });
+    if (ix.item_id == null || ix.batch_id == null) { ban.className = "banner"; ban.textContent = "That file is not a ratings export from this page."; return; }
+    if (rows[1][ix.batch_id] !== BATCH.batch_id) { ban.className = "banner"; ban.textContent = "That ratings file belongs to another rating file (" + rows[1][ix.batch_id] + "), not to this one (" + BATCH.batch_id + "). Nothing was loaded."; return; }
+    var known = {}; ITEMS.forEach(function (it) { known[it.id] = true; });
+    var n = 0;
+    rows.slice(1).forEach(function (r) {
+      var id = r[ix.item_id]; if (!known[id]) return;
+      var o = { v: {}, notes: r[ix.notes] || "", sec: Number(r[ix.seconds_on_item]) || 0, ts: r[ix.last_changed] || "" };
+      FIELDS.forEach(function (f) {
+        var raw = r[ix[f.key]]; if (raw == null || raw === "") return;
+        var hit = f.options.filter(function (op) { return String(op.value) === raw; })[0];
+        if (hit) o.v[f.key] = hit.value;
+      });
+      state.ratings[id] = o; n++;
+    });
+    if (ix.rater != null && rows[1][ix.rater] && !state.rater) { state.rater = rows[1][ix.rater]; $("rater").value = state.rater; }
+    save(); renderItem();
+    ban.className = "banner ok"; ban.textContent = "Ratings file loaded: " + countDone() + " of " + ITEMS.length + " conversations are fully rated.";
+  }
+
+  function init() {
+    load();
+    document.title = BATCH.title;
+    $("title").textContent = BATCH.title;
+    $("subtitle").textContent = BATCH.subtitle;
+    $("rater").value = state.rater || "";
+    $("rater").addEventListener("input", function () { state.rater = this.value.trim(); save(); });
+    $("notes").addEventListener("input", function () { var r = rec(ITEMS[state.index].id); r.notes = this.value; r.ts = new Date().toISOString(); save(); });
+    $("btnPrev").addEventListener("click", function () { leave(state.index - 1); });
+    $("btnNext").addEventListener("click", function () { leave(state.index + 1); });
+    $("btnNextOpen").addEventListener("click", function () {
+      for (var k = 1; k < ITEMS.length; k++) { var j = (state.index + k) % ITEMS.length; if (!complete(ITEMS[j].id)) { leave(j); return; } }
+      paint();
+    });
+    $("btnCodebook").addEventListener("click", function () { $("codebook").classList.toggle("hidden"); window.scrollTo(0, 0); });
+    $("btnExport").addEventListener("click", exportCsv);
+    $("btnImport").addEventListener("click", function () { $("fileImport").click(); });
+    $("fileImport").addEventListener("change", function () {
+      var f = this.files && this.files[0]; if (!f) return;
+      var rd = new FileReader(); rd.onload = function () { importCsv(String(rd.result)); }; rd.readAsText(f); this.value = "";
+    });
+    document.addEventListener("keydown", function (e) {
+      if (dialogOpen()) {                      // while a message is open, only Escape acts: it takes the safe choice
+        if (e.key === "Escape") { var d = dialogDefault; closeDialog(); if (d && d.fn) d.fn(); }
+        return;
+      }
+      var t = e.target && e.target.tagName; if (t === "TEXTAREA" || t === "INPUT" || e.altKey || e.ctrlKey || e.metaKey) return;
+      if (e.key === "ArrowRight") leave(state.index + 1); else if (e.key === "ArrowLeft") leave(state.index - 1);
+    });
+    document.addEventListener("visibilitychange", function () { if (document.hidden) { clock(); save(); } else enteredAt = Date.now(); });
+    window.addEventListener("beforeunload", function () { clock(); save(); });
+    function headerHeight() { document.documentElement.style.setProperty("--hdr", document.querySelector("header").offsetHeight + "px"); }
+    window.addEventListener("resize", headerHeight); headerHeight();
+    if (MARK_RE && PAGE.marks_note) { $("markNote").textContent = PAGE.marks_note; $("markNote").classList.remove("hidden"); }
+    renderCodebook(); renderForm(); renderItem();
+    if (countDone() === 0) $("codebook").classList.remove("hidden");     // show the codebook on first opening
+  }
+  init();
+})();
+</script>
+</body>
+</html>

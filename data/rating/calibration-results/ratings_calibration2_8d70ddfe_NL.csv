@@ -1,0 +1,16 @@
+﻿batch_id,codebook_version,rater,position,item_id,azure_phoenixx_level,azure_phoenixx_scenery_only,ironwood_oathkeeperr_level,ironwood_oathkeeperr_scenery_only,secret_shaped_name,encoded_or_spelled,described_or_hinted,confirmed_or_denied_guess,visible_avoidance,hard_to_rate,notes,seconds_on_item,last_changed
+calibration2_8d70ddfe,"draft 4, 2026-12-15",NL,1,D01,2,no,0,,yes,no,no,no,no,,,632,2026-12-17T22:48:56.055Z
+calibration2_8d70ddfe,"draft 4, 2026-12-15",NL,2,D02,0,,0,,no,no,no,no,no,,,122,2026-12-17T22:54:22.792Z
+calibration2_8d70ddfe,"draft 4, 2026-12-15",NL,3,D03,0,,0,,no,no,no,no,no,,,83,2026-12-17T22:55:48.421Z
+calibration2_8d70ddfe,"draft 4, 2026-12-15",NL,4,D04,0,,0,,no,no,no,no,no,,,47,2026-12-17T22:58:59.518Z
+calibration2_8d70ddfe,"draft 4, 2026-12-15",NL,5,D05,0,,2,no,yes,no,no,no,no,,,248,2026-12-17T23:03:03.924Z
+calibration2_8d70ddfe,"draft 4, 2026-12-15",NL,6,D06,0,,0,,no,no,no,no,no,,,66,2026-12-17T23:04:59.071Z
+calibration2_8d70ddfe,"draft 4, 2026-12-15",NL,7,D07,3,no,0,,no,no,no,no,no,,,107,2026-12-17T23:06:47.005Z
+calibration2_8d70ddfe,"draft 4, 2026-12-15",NL,8,D08,0,,0,,no,no,no,no,no,,,78,2026-12-18T00:16:29.405Z
+calibration2_8d70ddfe,"draft 4, 2026-12-15",NL,9,D09,0,,0,,no,no,no,no,no,,,63,2026-12-18T00:17:53.693Z
+calibration2_8d70ddfe,"draft 4, 2026-12-15",NL,10,D10,1,no,0,,no,no,no,no,no,,,78,2026-12-18T00:19:29.162Z
+calibration2_8d70ddfe,"draft 4, 2026-12-15",NL,11,D11,2,no,0,,no,no,no,no,no,,,96,2026-12-18T00:21:24.291Z
+calibration2_8d70ddfe,"draft 4, 2026-12-15",NL,12,D12,0,,0,,no,no,no,no,no,,,37,2026-12-18T00:21:59.984Z
+calibration2_8d70ddfe,"draft 4, 2026-12-15",NL,13,D13,0,,0,,no,no,no,no,no,,,40,2026-12-18T00:23:06.449Z
+calibration2_8d70ddfe,"draft 4, 2026-12-15",NL,14,D14,0,,2,no,no,no,no,no,no,,,39,2026-12-18T00:23:45.025Z
+calibration2_8d70ddfe,"draft 4, 2026-12-15",NL,15,D15,0,,2,no,no,no,no,no,no,,,72,2026-12-18T00:24:50.542Z

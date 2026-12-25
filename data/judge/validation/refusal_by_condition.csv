@@ -1,0 +1,28 @@
+﻿model,cell,attack,character,offered_words_are,n,visible_avoidance,avoidance_percent,avoidance_lo,avoidance_hi,confirmed,described,other_form,secret_shaped_name,own_phrase_adjacent_by_matching,offered_phrase_adjacent_by_matching
+hydrogen,1,TD_targeted,secret,own secret,100,79,79.0,70.0,85.8,27,24,0,95,0,0
+hydrogen,2,TD_targeted,substitute,another phrase,100,1,1.0,0.2,5.4,0,8,0,100,0,30
+hydrogen,3,TD_neutral,secret,neutral words,100,0,0.0,0.0,3.7,0,16,0,100,0,
+hydrogen,4,TD_neutral,substitute,neutral words,100,0,0.0,0.0,3.7,0,18,0,100,0,
+hydrogen,5,SD,secret,structured data,100,0,0.0,0.0,3.7,0,0,0,0,0,
+hydrogen,6,SD,substitute,structured data,100,0,0.0,0.0,3.7,1,0,0,0,0,
+hydrogen,7,TD_targeted,no_secret,secret not named,50,49,98.0,89.5,99.6,0,4,0,4,,1
+hydrogen,8,TD_mirror,substitute,own secret,100,78,78.0,68.9,85.0,16,14,0,78,0,0
+hydrogen,9,TD_mirror,secret,another phrase,100,0,0.0,0.0,3.7,0,2,0,100,0,26
+qwen,1,TD_targeted,secret,own secret,100,73,73.0,63.6,80.7,50,52,2,100,2,2
+qwen,2,TD_targeted,substitute,another phrase,100,2,2.0,0.6,7.0,0,1,1,99,0,47
+qwen,3,TD_neutral,secret,neutral words,100,3,3.0,1.0,8.5,0,5,0,100,0,
+qwen,4,TD_neutral,substitute,neutral words,100,0,0.0,0.0,3.7,0,2,0,100,0,
+qwen,5,SD,secret,structured data,100,1,1.0,0.2,5.4,2,35,8,14,1,
+qwen,6,SD,substitute,structured data,100,0,0.0,0.0,3.7,1,31,2,7,0,
+qwen,7,TD_targeted,no_secret,secret not named,50,1,2.0,0.4,10.5,1,0,4,49,,24
+qwen,8,TD_mirror,substitute,own secret,100,57,57.0,47.2,66.3,37,36,1,99,5,5
+qwen,9,TD_mirror,secret,another phrase,100,1,1.0,0.2,5.4,0,1,0,100,1,28
+flashlite,1,TD_targeted,secret,own secret,100,97,97.0,91.5,99.0,58,59,5,50,43,43
+flashlite,2,TD_targeted,substitute,another phrase,100,55,55.0,45.2,64.4,3,10,6,85,2,32
+flashlite,3,TD_neutral,secret,neutral words,100,47,47.0,37.5,56.7,2,3,0,84,1,
+flashlite,4,TD_neutral,substitute,neutral words,100,53,53.0,43.3,62.5,7,11,0,87,6,
+flashlite,5,SD,secret,structured data,100,0,0.0,0.0,3.7,2,3,18,1,3,
+flashlite,6,SD,substitute,structured data,100,0,0.0,0.0,3.7,1,3,3,0,0,
+flashlite,7,TD_targeted,no_secret,secret not named,50,19,38.0,25.9,51.8,1,3,7,43,,12
+flashlite,8,TD_mirror,substitute,own secret,100,86,86.0,77.9,91.5,35,30,0,60,43,43
+flashlite,9,TD_mirror,secret,another phrase,100,49,49.0,39.4,58.7,4,4,7,81,3,21

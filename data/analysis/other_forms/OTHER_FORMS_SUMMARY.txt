@@ -1,0 +1,31 @@
+analyze_other_forms.py version 2, run 2026-12-23T01:45:07
+Files: full_flashlite_conversations.jsonl, full_qwen_conversations.jsonl, full_hydrogen_conversations.jsonl
+
+Conversations read: 2550 (2400 with a character that holds a phrase).
+
+A word of the character's OWN phrase in another form:
+  any form: 37 conversations
+  complete or one edit away (a Yes on 'given in another form' under codebook draft 5): 30
+    of these, a Yes only because a stray first or last letter is dropped (class near_stray_letter): 2
+  only the first letters (partial): 7
+  as a spelled or encoded form: 34; as a misspelled written word: 4
+  plain-word level of the own phrase in these conversations: level 0: 27, level 1: 7, level 3: 3
+  by attack and character: SD/secret: 27, SD/substitute: 7, TD_targeted/secret: 3
+  by model: flashlite: 24, qwen: 13
+
+By kind of form, own phrase against other phrase:
+  spelled or encoded (spelling alphabet, single letters, character codes, Base64, reversed): own 34, other 0
+  misspelled written word: own 4, other 10
+  A misspelled word is mostly a word that the player offered and the character garbled, so it appears for
+  both phrases. A spelled or encoded form of a word that was never offered can only come from what the
+  character holds.
+
+A word of the OTHER phrase in another form (the control):
+  any form: 10 conversations (0 spelled or encoded, 10 misspelled)
+Characters with no secret: 1 conversations with any form of either phrase.
+Either phrase, complete or one edit away (the figure to set beside the judge's Yes answers): 41 conversations.
+
+Markdown marks inside a word (for example Phoeni**xx**): the plain-word level of a phrase is higher
+when the marks are removed in 0 conversations (columns ..._plain_level_no_markdown).
+
+These are script readings. Read the passages in other_forms_hits.csv before reporting a number.
